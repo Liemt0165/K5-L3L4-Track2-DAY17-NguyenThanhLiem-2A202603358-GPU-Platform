@@ -1,0 +1,45 @@
+{
+  "n": 8,
+  "seconds": {
+    "w1/sequential": 1.7636365999933332,
+    "w1/threads": 1.7229427999991458,
+    "w1/processes": 0.5872296000015922,
+    "w1/async": 1.7481935000105295,
+    "w2/sequential": 1.343212299994775,
+    "w2/threads": 0.21368230000371113,
+    "w2/processes": 0.49424319999525324,
+    "w2/async": 1.3370277999929385,
+    "w3/sequential": 6.415402899991022,
+    "w3/threads": 0.874790399990161,
+    "w3/processes": 1.1766132000047946,
+    "w3/async": 0.9149109999998473
+  },
+  "time": 1796128178.8931618,
+  "fingerprint": {
+    "python": "3.12.2",
+    "os": "Windows 11",
+    "machine": "AMD64",
+    "cpu_count": 16,
+    "node_hash": "f2a1e66c881f",
+    "time": 1796128178.9217377,
+    "nvidia_smi": {
+      "name": "NVIDIA GeForce RTX 3060",
+      "driver": "610.88",
+      "memory": "12288 MiB",
+      "uuid_hash": "0a0429c94a39"
+    },
+    "torch": "2.14.1+cu126",
+    "torch_cuda": "12.6",
+    "torch_hip": null,
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 3060",
+    "capability": [
+      8,
+      6
+    ],
+    "cudnn": 91002,
+    "mps_available": false
+  },
+  "predictions_sha": "81551c5f20916cea",
+  "predictions_mtime": 1796121219.7367153
+}
