@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: logix-gpu-inference
+  labels:
+    app: logix-gpu-inference
+    tier: gpu-inference
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: logix-gpu-inference
+  template:
+    metadata:
+      labels:
+        app: logix-gpu-inference
+    spec:
+      containers:
+        - name: resnet18-server
+          image: logix-vn/parcel-resnet18:amp-channels-last
+          ports:
+            - name: grpc
+              containerPort: 8000
+            - name: health
+              containerPort: 8080
+          env:
+            - name: BATCH_SIZE
+              value: "64"
+            - name: PRECISION
+              value: "fp16"
+            - name: MEMORY_FORMAT
+              value: "channels_last"
+          resources:
+            requests:
+              cpu: "2"
+              memory: "4Gi"
+              nvidia.com/gpu: 1
+            limits:
+              cpu: "4"
+              memory: "8Gi"
+              nvidia.com/gpu: 1
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: health
+            initialDelaySeconds: 5
+            periodSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /live
+              port: health
+            initialDelaySeconds: 15
+            periodSeconds: 10

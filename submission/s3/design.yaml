@@ -1,0 +1,68 @@
+# Section 3 · machine-readable half of your design. The checker recomputes every number here.
+# Your DESIGN.md explains WHY (write DESIGN.md in your own words per RULES.md).
+app:
+  name: "LogiX-VN Parcel Vision 100x"
+  one_line: "Real-time parcel image classification for 100 sorting stations (4 camera views per parcel)"
+load:
+  peak_rps: 5000
+  peak_to_avg: 3.0
+  slo_p95_ms: 100
+  assumption_why: "100 sorting stations x 50 parcels/s peak (4 camera views/parcel = 20,000 img/s); evening sorting peak 3x above 1,667 req/s daily average; 100 ms SLO before parcel reaches diverter gate."
+tiers:
+  - name: "ingest-gateway"
+    kind: "Deployment"
+    bound: "io"
+    load_share: 1.0
+    per_replica_rps: 1250
+    target_util: 0.7
+    replicas_peak: 6
+    replicas_min: 2
+    latency_s: 0.012
+    in_flight: 60.0
+    cold_start_s: 3.0
+    scale_signal: "concurrency"
+    gpu: {type: none, per_replica: 0, sharing: none}
+  - name: "preprocess-batcher"
+    kind: "Deployment"
+    bound: "cpu"
+    load_share: 1.0
+    per_replica_rps: 1000
+    target_util: 0.7
+    replicas_peak: 8
+    replicas_min: 3
+    latency_s: 0.018
+    in_flight: 90.0
+    cold_start_s: 5.0
+    scale_signal: "queue_depth"
+    gpu: {type: none, per_replica: 0, sharing: none}
+  - name: "gpu-inference"
+    kind: "Deployment"
+    bound: "gpu"
+    load_share: 1.0
+    per_replica_rps: 3500
+    target_util: 0.7
+    replicas_peak: 3
+    replicas_min: 2
+    latency_s: 0.008
+    in_flight: 40.0
+    cold_start_s: 12.0
+    scale_signal: "queue_depth"
+    gpu: {type: "RTX-3060-12GB", per_replica: 1, sharing: dedicated}
+evidence:
+  from_s1: {X_gpu_img_s: 19078.981257645035, T_cold_s: 0.1319833000015933}
+  from_s2: {queue_policy_p95_wait_s: 0, cpu_policy_p95_wait_s: 133}
+cost:
+  gpu_hour_usd: 0.20            # RTX 3060 12GB on-demand/marketplace + host overhead (~$0.12 GPU + CPU/RAM/storage; $0.16-$0.36/h market range)
+  gpu_hours_per_day_min: 48.0   # 2 GPU x 24h ($9.60/day)
+  gpu_hours_per_day_peak: 52.0  # 4h peak (3 GPU) + 20h normal (2 GPU) = $10.40/day
+  usd_per_1k_requests: 0.000072 # $10.40 / 144,000k req/day at 1,667 req/s average
+failure_modes:
+  - what: "Depot hotspot skew (e.g. HCM 45% traffic) overloads one preprocess-batcher shard"
+    detect: "queue_depth_per_shard > 2x median or p95_latency_by_depot > 60 ms"
+    respond: "Consistent hashing on full parcel_id (S2 imbalance 1.02x) instead of depot prefix"
+  - what: "Stalled micro-batch or corrupt camera frame delays batch=64 assembly"
+    detect: "batch_wait_timeout_rate or jpeg_decode_error_rate > 1%"
+    respond: "Enforce 5 ms max batch wait timeout to flush partial batch and fall back to barcode scanner"
+  - what: "New GPU pod receives traffic before CUDA/AMP warmup finishes during scale-out"
+    detect: "readinessProbe /ready failure or p95_inference_ms spike > 50 ms on new pods"
+    respond: "Run one warmup batch in startup before /ready returns 200 and keep replicas_min=2 warm"

@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: logix-gpu-inference
+  labels:
+    app: logix-gpu-inference
+spec:
+  type: ClusterIP
+  selector:
+    app: logix-gpu-inference
+  ports:
+    - name: grpc
+      port: 8000
+      targetPort: 8000
+    - name: metrics
+      port: 8080
+      targetPort: 8080
