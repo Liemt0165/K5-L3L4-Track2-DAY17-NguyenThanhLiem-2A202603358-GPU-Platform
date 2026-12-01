@@ -1,0 +1,29 @@
+{
+  "python": "3.12.2",
+  "os": "Windows 11",
+  "machine": "AMD64",
+  "cpu_count": 16,
+  "node_hash": "f2a1e66c881f",
+  "time": 1796118931.624139,
+  "nvidia_smi": {
+    "name": "NVIDIA GeForce RTX 3060",
+    "driver": "610.88",
+    "memory": "12288 MiB",
+    "uuid_hash": "0a0429c94a39"
+  },
+  "torch": "2.14.1+cu126",
+  "torch_cuda": "12.6",
+  "torch_hip": null,
+  "cuda_available": true,
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "capability": [
+    8,
+    6
+  ],
+  "cudnn": 91002,
+  "mps_available": false,
+  "spawn_ok": true,
+  "io_ok": true,
+  "py_ok": true,
+  "suggested_n_workers": 8
+}
