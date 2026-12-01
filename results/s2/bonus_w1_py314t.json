@@ -1,0 +1,9 @@
+{
+  "python": "3.14.7",
+  "gil_enabled": false,
+  "n_tasks": 16,
+  "n_workers": 8,
+  "sequential_s": 1.677,
+  "threads_s": 0.2979,
+  "speedup": 5.629
+}

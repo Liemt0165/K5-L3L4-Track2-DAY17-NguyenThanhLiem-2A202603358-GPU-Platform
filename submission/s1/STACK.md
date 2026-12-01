@@ -38,3 +38,16 @@
 - `sm_90` là kiến trúc Hopper (ví dụ H100), mới hơn `sm_86` (Ampere — RTX 3060 của máy này).
 - Nếu image chỉ biên dịch sẵn mã máy (`SASS` / `cubin`) riêng cho `sm_90` mà **không kèm mã trung gian PTX** tương thích ngược, khi chạy kernel trên RTX 3060 (`sm_86`) GPU sẽ không đọc được binary đó và ném lỗi `CUDA error: no kernel image is available for execution on the device` (PyTorch cũng có thể cảnh báo ngay lúc import/init về compute capability không khớp).
 - Để chạy được trên `sm_86`, image phải được build có bao gồm `sm_86` hoặc có PTX để driver JIT-compile xuống `sm_86` (tuy nhiên các tính năng phần cứng riêng của Hopper như TMA/FP8 đặc thù vẫn không dùng được trên Ampere).
+
+## 4. Bonus · Verification Ladder trên GPU Local (Windows 11 + RTX 3060)
+
+Quy trình kiểm chứng từng tầng từ dưới lên trên sau khi tự cài đặt Driver NVIDIA và PyTorch CUDA trong môi trường `.venv` (`uv`):
+
+| Tầng | Lệnh kiểm tra | Kết quả quan sát thực tế | Ý nghĩa xác nhận |
+|---|---|---|---|
+| **1. Hardware & Driver** | `nvidia-smi` | `NVIDIA GeForce RTX 3060`, `12288 MiB`, Driver `610.88`, CUDA UMD `13.3` | OS nhận đúng GPU qua PCIe và driver WDDM hoạt động |
+| **2. CUDA Runtime** | `where.exe nvcc` & `torch.version.cuda` | Không cài CUDA Toolkit ngoài (`nvcc not on PATH`); PyTorch đóng gói `CUDA 12.6` + `cuDNN 91002` | Wheel `torch==2.14.1+cu126` tự mang `libcudart`/`cublas`/`cudnn` khớp với Driver `610.88` |
+| **3. Framework Probe** | `python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_capability(0))"` | `True (8, 6)` (`sm_86`, `NVIDIA GeForce RTX 3060`) | PyTorch khởi tạo được CUDA Driver API và nhận đúng kiến trúc Ampere |
+| **4. Kernel Execution** | Nhân ma trận `2048×2048` FP16 trên CUDA + `torch.cuda.synchronize()` | `fp16 matmul 2048x2048: 1.728 ms` (Tensor Core) | Thực thi kernel cuBLAS trên GPU thành công, không treo hay lỗi `no kernel image` |
+| **5. Lab Contract** | `python run.py check env` | Sinh `results/env.json` hợp lệ | Sẵn sàng đo toàn bộ S1 trên GPU thật |
+

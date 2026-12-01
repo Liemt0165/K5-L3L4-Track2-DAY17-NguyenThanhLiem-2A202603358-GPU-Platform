@@ -1,0 +1,117 @@
+{
+  "backend": "gloo",
+  "device": "cpu",
+  "torch": "2.14.1+cu126",
+  "b_eff_mb_s": 468.27,
+  "b_eff_gb_s": 0.457,
+  "rows": [
+    {
+      "size_mb": 4,
+      "n": 2,
+      "ring_factor": 1.0,
+      "measured_ms": 7.149,
+      "ring_pred_ms": 8.542,
+      "ratio_meas_to_ring": 0.837,
+      "eff_alg_bw_gb_s": 0.546
+    },
+    {
+      "size_mb": 4,
+      "n": 3,
+      "ring_factor": 1.3333,
+      "measured_ms": 5.356,
+      "ring_pred_ms": 11.389,
+      "ratio_meas_to_ring": 0.47,
+      "eff_alg_bw_gb_s": 0.729
+    },
+    {
+      "size_mb": 4,
+      "n": 4,
+      "ring_factor": 1.5,
+      "measured_ms": 6.759,
+      "ring_pred_ms": 12.813,
+      "ratio_meas_to_ring": 0.528,
+      "eff_alg_bw_gb_s": 0.578
+    },
+    {
+      "size_mb": 16,
+      "n": 2,
+      "ring_factor": 1.0,
+      "measured_ms": 69.375,
+      "ring_pred_ms": 34.168,
+      "ratio_meas_to_ring": 2.03,
+      "eff_alg_bw_gb_s": 0.225
+    },
+    {
+      "size_mb": 16,
+      "n": 3,
+      "ring_factor": 1.3333,
+      "measured_ms": 20.055,
+      "ring_pred_ms": 45.558,
+      "ratio_meas_to_ring": 0.44,
+      "eff_alg_bw_gb_s": 0.779
+    },
+    {
+      "size_mb": 16,
+      "n": 4,
+      "ring_factor": 1.5,
+      "measured_ms": 28.983,
+      "ring_pred_ms": 51.252,
+      "ratio_meas_to_ring": 0.566,
+      "eff_alg_bw_gb_s": 0.539
+    },
+    {
+      "size_mb": 64,
+      "n": 2,
+      "ring_factor": 1.0,
+      "measured_ms": 355.603,
+      "ring_pred_ms": 136.673,
+      "ratio_meas_to_ring": 2.602,
+      "eff_alg_bw_gb_s": 0.176
+    },
+    {
+      "size_mb": 64,
+      "n": 3,
+      "ring_factor": 1.3333,
+      "measured_ms": 88.111,
+      "ring_pred_ms": 182.231,
+      "ratio_meas_to_ring": 0.484,
+      "eff_alg_bw_gb_s": 0.709
+    },
+    {
+      "size_mb": 64,
+      "n": 4,
+      "ring_factor": 1.5,
+      "measured_ms": 129.997,
+      "ring_pred_ms": 205.01,
+      "ratio_meas_to_ring": 0.634,
+      "eff_alg_bw_gb_s": 0.481
+    },
+    {
+      "size_mb": 128,
+      "n": 2,
+      "ring_factor": 1.0,
+      "measured_ms": 754.978,
+      "ring_pred_ms": 273.346,
+      "ratio_meas_to_ring": 2.762,
+      "eff_alg_bw_gb_s": 0.166
+    },
+    {
+      "size_mb": 128,
+      "n": 3,
+      "ring_factor": 1.3333,
+      "measured_ms": 241.1,
+      "ring_pred_ms": 364.461,
+      "ratio_meas_to_ring": 0.662,
+      "eff_alg_bw_gb_s": 0.518
+    },
+    {
+      "size_mb": 128,
+      "n": 4,
+      "ring_factor": 1.5,
+      "measured_ms": 364.046,
+      "ring_pred_ms": 410.019,
+      "ratio_meas_to_ring": 0.888,
+      "eff_alg_bw_gb_s": 0.343
+    }
+  ]
+}
