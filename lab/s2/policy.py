@@ -50,15 +50,45 @@ def policy_cpu(obs: Obs, mem: dict) -> int:
 
 
 def policy_queue(obs: Obs, mem: dict) -> int:
-    """TODO (section 2, stage 6): scale on the work that is waiting, not on CPU.
+    """Scale on queue backlog + estimated arrival rate, accounting for starting workers and cold-start hysteresis."""
+    cap = max(1.0, obs.capacity)
+    current = obs.ready + obs.starting
 
-    Things a good answer thinks about (no formula given on purpose):
-      * how much work one worker clears per decision interval
-      * workers that are still starting will help soon, but not now
-      * a burst that lasts less than one cold start
-      * scaling down too eagerly, then paying the cold start again
-    """
-    raise NotImplementedError("TODO: section 2, stage 6")
+    prev_t = mem.get("prev_t")
+    prev_w = mem.get("prev_w", 0)
+    if prev_t is None:
+        arr_est = float(obs.running)
+        ema_arr = arr_est
+    else:
+        dt = max(1.0, obs.t - prev_t)
+        arr_est = max(0.0, obs.running + (obs.waiting - prev_w) / dt)
+        ema_arr = 0.6 * arr_est + 0.4 * mem.get("ema_arr", arr_est)
+
+    mem["prev_t"] = obs.t
+    mem["prev_w"] = obs.waiting
+    mem["ema_arr"] = ema_arr
+
+    # Workers needed for incoming arrival rate (target ~85% utilization) + draining backlog
+    drain_horizon = max(float(DECIDE_EVERY), 0.4 * obs.cold_s)
+    demand_rate = max(ema_arr, arr_est) + (obs.waiting / drain_horizon if obs.waiting > 0 else 0.0)
+    need = max(MIN_WORKERS, min(MAX_WORKERS, math.ceil(demand_rate / (cap * 0.85))))
+
+    # Never scale down while tasks are still waiting in queue
+    if obs.waiting > 0:
+        need = max(need, current)
+
+    # Scale-down hysteresis: keep recent peak recommendation over a cooldown window
+    window = max(15.0, min(30.0, obs.cold_s))
+    hist = mem.setdefault("recs", [])
+    hist.append((obs.t, need))
+    hist = [(t, d) for t, d in hist if obs.t - t <= window]
+    mem["recs"] = hist
+
+    if need < current:
+        # Also avoid cancelling starting workers immediately during an active ramp/queue
+        need = max(need, max(d for _, d in hist))
+
+    return max(MIN_WORKERS, min(MAX_WORKERS, need))
 
 
 POLICIES = {"cpu": policy_cpu, "queue": policy_queue}
