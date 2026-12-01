@@ -4,11 +4,11 @@
 
 ## 1. Thông tin học viên
 
-- Họ và tên:
-- MSSV:
-- Lớp:
-- Email:
-- Link repo bài nộp:
+- Họ và tên: Nguyen Thanh Liem
+- MSSV: 2A202603358
+- Lớp: K5 · L3/L4 · Track 2
+- Email: liemt0165@gmail.com
+- Link repo bài nộp: https://github.com/Liemt0165/K5-L3L4-Track2-DAY17-NguyenThanhLiem-2A202603358-GPU-Platform
 - Ngày học Day17 theo lịch lớp:
 - Môi trường S1 và laptop S2:
 - Nguồn S1: số đo GPU của mình hoặc fixture dự phòng; ghi rõ lựa chọn và lý do.
