@@ -1,0 +1,11 @@
+{
+  "source": "bench_channels_last.json",
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "valid": true,
+  "X_gpu_img_s": 19078.981257645035,
+  "batch": 64,
+  "p50_ms": 2.5796999980229884,
+  "p95_ms": 3.197145007288782,
+  "T_cold_s": 0.1319833000015933,
+  "time": 1796122526.8203845
+}
